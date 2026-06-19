@@ -1,0 +1,97 @@
+// Gloss — basic data layer.
+// SQLite for local dev (no DB server, no deploy yet). The shape mirrors the
+// product: apps you can shelve, the AI brief, your reviews, the people you follow.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ShelfStatus {
+  TO_TRY
+  READING
+  REVIEWED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  bio       String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+
+  reviews    Review[]
+  shelfItems ShelfItem[]
+  // self-referential follow graph
+  following  Follow[]    @relation("follower")
+  followers  Follow[]    @relation("following")
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  follower    User     @relation("follower", fields: [followerId], references: [id])
+  followerId  String
+  following   User     @relation("following", fields: [followingId], references: [id])
+  followingId String
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+}
+
+model App {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  maker       String
+  category    String
+  pricing     String?
+  coverFrom   String? // gradient stop A
+  coverTo     String? // gradient stop B
+  trendRank   Int? // null = not trending this week
+  createdAt   DateTime @default(now())
+
+  brief      Brief?
+  reviews    Review[]
+  shelfItems ShelfItem[]
+}
+
+// The AI "what to look for" brief — the differentiator.
+model Brief {
+  id      String @id @default(cuid())
+  app     App    @relation(fields: [appId], references: [id])
+  appId   String @unique
+  hook    String // the one-line italic bet
+  point1  String
+  point2  String
+  point3  String
+}
+
+model ShelfItem {
+  id        String      @id @default(cuid())
+  user      User        @relation(fields: [userId], references: [id])
+  userId    String
+  app       App         @relation(fields: [appId], references: [id])
+  appId     String
+  status    ShelfStatus @default(TO_TRY)
+  updatedAt DateTime    @updatedAt
+
+  @@unique([userId, appId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  app       App      @relation(fields: [appId], references: [id])
+  appId     String
+  rating    Int // 1–10 (half-stars stored as x2), keeps "taste, not a score"
+  title     String?
+  body      String
+  tags      String   @default("") // comma-joined; SQLite has no native arrays
+  createdAt DateTime @default(now())
+}
