@@ -1,4 +1,4 @@
-import { Avatar } from "~/ui/components/avatar";
+import { Avatar } from "~/ui/components/component-library/common/data-display/avatar";
 import { cn } from "~/ui/helpers/cn";
 
 /** A logged verdict — serif quote with a left green rule and the reviewer. */

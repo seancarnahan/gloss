@@ -1,5 +1,5 @@
-import { BriefCard } from "~/ui/components/brief-card";
-import { ReviewCard } from "~/ui/components/review-card";
+import { BriefCard } from "~/ui/components/component-library/common/content/brief-card";
+import { ReviewCard } from "~/ui/components/component-library/common/content/review-card";
 import type { ComponentEntry } from "../story-types";
 
 const briefEntry: ComponentEntry = {

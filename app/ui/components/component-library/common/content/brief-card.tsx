@@ -1,4 +1,4 @@
-import { Eyebrow } from "~/ui/components/eyebrow";
+import { Eyebrow } from "~/ui/components/component-library/common/foundations/eyebrow";
 import { cn } from "~/ui/helpers/cn";
 
 /** The AI "what to look for" brief — the differentiator. Brass-tinted, left rule. */

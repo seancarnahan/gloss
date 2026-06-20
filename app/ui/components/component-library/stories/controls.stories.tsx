@@ -1,7 +1,7 @@
 import { Search, X, Plus, BookMarked } from "lucide-react";
-import { Button } from "~/ui/components/button";
-import { Chip } from "~/ui/components/chip";
-import { Input } from "~/ui/components/input";
+import { Button } from "~/ui/components/component-library/common/controls/button";
+import { Chip } from "~/ui/components/component-library/common/controls/chip";
+import { Input } from "~/ui/components/component-library/common/controls/input";
 import type { ComponentEntry } from "../story-types";
 
 const buttonEntry: ComponentEntry = {

@@ -1,11 +1,11 @@
-import { AppCover } from "~/ui/components/app-cover";
-import { AppRow } from "~/ui/components/app-row";
-import { AppTile } from "~/ui/components/app-tile";
-import { Avatar } from "~/ui/components/avatar";
-import { Button } from "~/ui/components/button";
-import { Chip } from "~/ui/components/chip";
-import { StarRating } from "~/ui/components/star-rating";
-import { StatBlock } from "~/ui/components/stat-block";
+import { AppCover } from "~/ui/components/component-library/common/data-display/app-cover";
+import { AppRow } from "~/ui/components/component-library/common/data-display/app-row";
+import { AppTile } from "~/ui/components/component-library/common/data-display/app-tile";
+import { Avatar } from "~/ui/components/component-library/common/data-display/avatar";
+import { Button } from "~/ui/components/component-library/common/controls/button";
+import { Chip } from "~/ui/components/component-library/common/controls/chip";
+import { StarRating } from "~/ui/components/component-library/common/data-display/star-rating";
+import { StatBlock } from "~/ui/components/component-library/common/data-display/stat-block";
 import type { ComponentEntry } from "../story-types";
 
 const ratingEntry: ComponentEntry = {

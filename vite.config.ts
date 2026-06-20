@@ -10,7 +10,7 @@ declare module "@remix-run/node" {
 }
 
 export default defineConfig({
-  server: { port: 3000 },
+  server: { port: 3005 },
   plugins: [
     remix({
       ignoredRouteFiles: ["**/*"],

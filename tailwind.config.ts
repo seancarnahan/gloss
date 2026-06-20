@@ -27,6 +27,9 @@ export default {
           brass: "#A8703A", // eyebrow / accent labels
           "ink-soft": "#5A4632", // softer ink for body on cards
           "dust-soft": "#9A8A77", // faint metadata / placeholders
+          "ink-line": "#C7A98A", // light tan text on the dark ink panel
+          "ink-mute": "#8C7358", // muted tracked caps on the dark ink panel
+          quill: "#6E5740", // soft-brown italic captions on parchment
         },
       },
       fontFamily: {

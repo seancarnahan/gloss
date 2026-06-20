@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { AppCover } from "~/ui/components/app-cover";
-import { StarRating } from "~/ui/components/star-rating";
+import { AppCover } from "~/ui/components/component-library/common/data-display/app-cover";
+import { StarRating } from "~/ui/components/component-library/common/data-display/star-rating";
 import { cn } from "~/ui/helpers/cn";
 
 /** The shelf list unit — an app as a row. Used in Discover, Search, shelves. */
