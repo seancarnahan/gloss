@@ -6,7 +6,12 @@ import type {
   DiscoveryProvider,
   DiscoverySearchParams,
 } from "../types";
-import { DISCOVERY_DEFAULT_LIMIT, DISCOVERY_MAX_LIMIT } from "../constants";
+import {
+  DISCOVERY_DEFAULT_LIMIT,
+  DISCOVERY_MAX_LIMIT,
+  TRENDING_CATEGORIES,
+  TRENDING_PER_CATEGORY,
+} from "../constants";
 
 /**
  * Discovery service: find + search for apps via an external source. Owns no
@@ -17,6 +22,12 @@ import { DISCOVERY_DEFAULT_LIMIT, DISCOVERY_MAX_LIMIT } from "../constants";
 
 type DiscoveryError = "empty_query" | "provider_unavailable";
 
+/** A trending block for one category. */
+type CategorySection = {
+  category: string;
+  apps: DiscoveredApp[];
+};
+
 type DiscoveryService = {
   search: (
     params: DiscoverySearchParams,
@@ -24,6 +35,10 @@ type DiscoveryService = {
   getTrending: (
     limit?: number,
   ) => Promise<Result<DiscoveredApp[], DiscoveryError>>;
+  /** Trending top charts grouped by category (for the Discover home). */
+  getTrendingByCategory: () => Promise<
+    Result<CategorySection[], DiscoveryError>
+  >;
 };
 
 const createDiscoveryService = (
@@ -59,8 +74,28 @@ const createDiscoveryService = (
     }
   };
 
-  return { search, getTrending };
+  const getTrendingByCategory = async (): Promise<
+    Result<CategorySection[], DiscoveryError>
+  > => {
+    try {
+      const sections = await Promise.all(
+        TRENDING_CATEGORIES.map(async (cat) => ({
+          category: cat.label,
+          apps: await provider.trendingByGenre({
+            genreId: cat.genreId,
+            limit: TRENDING_PER_CATEGORY,
+          }),
+        })),
+      );
+      // Drop any category that came back empty.
+      return ok(sections.filter((s) => s.apps.length > 0));
+    } catch {
+      return err("provider_unavailable");
+    }
+  };
+
+  return { search, getTrending, getTrendingByCategory };
 };
 
-export type { DiscoveryService, DiscoveryError };
+export type { DiscoveryService, DiscoveryError, CategorySection };
 export { createDiscoveryService };

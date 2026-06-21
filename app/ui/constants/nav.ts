@@ -1,4 +1,4 @@
-import { Blocks, type LucideIcon } from "lucide-react";
+import { Blocks, Compass, type LucideIcon } from "lucide-react";
 
 export type AppNavItem = {
   label: string;
@@ -9,10 +9,20 @@ export type AppNavItem = {
 };
 
 /**
- * Left-rail navigation. One destination to start — the Component Library.
- * New product sections (Discover, Library, Profile…) slot in here later.
+ * Left-rail navigation. New product sections (Library, Profile…) slot in here.
  */
 export const APP_NAV: { label: string; items: AppNavItem[] }[] = [
+  {
+    label: "Browse",
+    items: [
+      {
+        label: "Discover",
+        to: "/discover",
+        icon: Compass,
+        match: "/discover",
+      },
+    ],
+  },
   {
     label: "System",
     items: [

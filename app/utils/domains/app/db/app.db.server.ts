@@ -31,6 +31,11 @@ type AppDatabase = {
   findTrending: (limit: number) => Promise<AppSummary[]>;
   /** Create or update an app by slug (idempotent import). Leaves trendRank alone. */
   upsertBySlug: (params: UpsertAppParams) => Promise<AppSummary>;
+  /** Of the given externalIds (from one source), which are already in the catalog. */
+  findExistingExternalIds: (
+    source: string,
+    externalIds: string[],
+  ) => Promise<string[]>;
 };
 
 const APP_SUMMARY_SELECT = {
@@ -79,7 +84,26 @@ const createAppDatabase = (): AppDatabase => {
     });
   };
 
-  return { findByCategories, findTrending, upsertBySlug };
+  const findExistingExternalIds = async (
+    source: string,
+    externalIds: string[],
+  ): Promise<string[]> => {
+    if (externalIds.length === 0) return [];
+    const rows = await db.app.findMany({
+      where: { source, externalId: { in: externalIds } },
+      select: { externalId: true },
+    });
+    return rows
+      .map((row) => row.externalId)
+      .filter((id): id is string => id !== null);
+  };
+
+  return {
+    findByCategories,
+    findTrending,
+    upsertBySlug,
+    findExistingExternalIds,
+  };
 };
 
 export type { AppDatabase, UpsertAppParams };

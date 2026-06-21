@@ -32,6 +32,10 @@ type DiscoveryProvider = {
   readonly id: DiscoverySource;
   search: (params: { query: string; limit: number }) => Promise<DiscoveredApp[]>;
   trending: (params: { limit: number }) => Promise<DiscoveredApp[]>;
+  trendingByGenre: (params: {
+    genreId: number;
+    limit: number;
+  }) => Promise<DiscoveredApp[]>;
 };
 
 export type {

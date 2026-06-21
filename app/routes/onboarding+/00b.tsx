@@ -4,8 +4,8 @@ import { json, redirect } from "@remix-run/node";
 import { Form, Link, useLoaderData } from "@remix-run/react";
 import { Eyebrow } from "~/ui/components/component-library/common/foundations/eyebrow";
 import { Button } from "~/ui/components/component-library/common/controls/button";
+import { FilterChip } from "~/ui/components/component-library/common/controls/filter-chip";
 import { OnboardingSplit } from "~/ui/components/onboarding/onboarding-split";
-import { cn } from "~/ui/helpers/cn";
 import { ONBOARDING_CATEGORIES } from "~/utils/domains/user/constants";
 import { createUserService } from "~/utils/domains/user/services/user.service.server";
 import { getCurrentUserId } from "~/utils/session.server";
@@ -53,25 +53,16 @@ export default function OnboardingTaste() {
 
       <Form method="post" className="mt-7">
         <div className="flex flex-wrap gap-2.5">
-          {categories.map((category) => {
-            const isOn = picked.includes(category);
-            return (
-              <button
-                key={category}
-                type="button"
-                aria-pressed={isOn}
-                onClick={() => toggle(category)}
-                className={cn(
-                  "rounded-gloss-pill px-4 py-2 font-sans text-[14px] font-medium transition-colors",
-                  isOn
-                    ? "bg-gloss-green text-gloss-parchment"
-                    : "border border-gloss-line text-gloss-ink-soft hover:border-gloss-leather/60",
-                )}
-              >
-                {category}
-              </button>
-            );
-          })}
+          {categories.map((category) => (
+            <FilterChip
+              key={category}
+              tone="green"
+              active={picked.includes(category)}
+              onClick={() => toggle(category)}
+            >
+              {category}
+            </FilterChip>
+          ))}
         </div>
 
         {picked.map((category) => (

@@ -34,6 +34,11 @@ type AppService = {
   }) => Promise<AppSummary[]>;
   /** Persist an external app into the catalog (idempotent by slug). */
   importApp: (input: ImportAppInput) => Promise<AppSummary>;
+  /** Which of these external ids (from a source) are already in the catalog. */
+  getImportedExternalIds: (
+    source: string,
+    externalIds: string[],
+  ) => Promise<string[]>;
 };
 
 const createAppService = (
@@ -69,7 +74,12 @@ const createAppService = (
     });
   };
 
-  return { getWeekly, importApp };
+  const getImportedExternalIds = (
+    source: string,
+    externalIds: string[],
+  ): Promise<string[]> => appDb.findExistingExternalIds(source, externalIds);
+
+  return { getWeekly, importApp, getImportedExternalIds };
 };
 
 export type { AppService, ImportAppInput };

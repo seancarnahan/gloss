@@ -1,8 +1,26 @@
-import { NavLink } from "@remix-run/react";
+import { Form, NavLink } from "@remix-run/react";
+import { Search } from "lucide-react";
 import { APP_NAV } from "~/ui/constants/nav";
 import { cn } from "~/ui/helpers/cn";
 
 const RAIL_WIDTH = 264;
+
+/** Search field — submits to /discover so the rail can launch a search. */
+function SidebarSearch() {
+  return (
+    <Form method="get" action="/discover" className="px-1 pb-1">
+      <div className="flex items-center gap-2.5 rounded-gloss-md border border-white/10 bg-white/5 px-3">
+        <Search className="h-4 w-4 shrink-0 text-[#9C8870]" strokeWidth={1.8} />
+        <input
+          name="q"
+          placeholder="Search every app…"
+          autoComplete="off"
+          className="h-10 w-full bg-transparent font-sans text-[14px] text-gloss-parchment placeholder:text-[#9C8870] focus:outline-none"
+        />
+      </div>
+    </Form>
+  );
+}
 
 function Brand() {
   return (
@@ -23,6 +41,7 @@ export function Sidebar() {
       className="sticky top-0 flex h-dvh shrink-0 flex-col gap-1 bg-gloss-ink px-3 py-6"
     >
       <Brand />
+      <SidebarSearch />
       {APP_NAV.map((group) => (
         <div key={group.label} className="flex flex-col gap-0.5 pt-2">
           <span className="px-3 pb-1.5 font-sans text-[10px] font-semibold uppercase tracking-gloss-eyebrow text-[#9C8870]">

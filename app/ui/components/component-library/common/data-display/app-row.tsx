@@ -7,6 +7,7 @@ import { cn } from "~/ui/helpers/cn";
 export function AppRow({
   name,
   meta,
+  iconUrl,
   coverFrom,
   coverTo,
   rating,
@@ -16,6 +17,7 @@ export function AppRow({
 }: {
   name: string;
   meta: string;
+  iconUrl?: string | null;
   coverFrom?: string;
   coverTo?: string;
   rating?: number;
@@ -35,7 +37,7 @@ export function AppRow({
           {String(rank).padStart(2, "0")}
         </span>
       ) : null}
-      <AppCover size={50} from={coverFrom} to={coverTo} />
+      <AppCover size={50} src={iconUrl} alt={name} from={coverFrom} to={coverTo} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-serif text-[19px] font-semibold text-gloss-ink">
           {name}

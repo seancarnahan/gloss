@@ -2,6 +2,7 @@ import { fetchJson } from "~/utils/http.server";
 import {
   APP_STORE_SEARCH_URL,
   APP_STORE_TRENDING_URL,
+  APP_STORE_GENRE_RSS_URL,
   DISCOVERY_COUNTRY,
   DISCOVERY_TIMEOUT_MS,
 } from "../constants";
@@ -34,6 +35,15 @@ type RssApp = {
   url?: string;
   genres?: { name: string }[];
 };
+// Legacy genre RSS — verbose entry shape (per-category top charts).
+type LegacyRssResponse = { feed: { entry?: LegacyEntry | LegacyEntry[] } };
+type LegacyEntry = {
+  "im:name": { label: string };
+  "im:artist": { label: string };
+  "im:image": { label: string }[];
+  id: { label?: string; attributes?: { "im:id"?: string } };
+  category?: { attributes?: { label?: string } };
+};
 
 const truncate = (value: string | undefined, max: number): string | null => {
   if (!value) return null;
@@ -63,6 +73,20 @@ const mapRssApp = (r: RssApp): DiscoveredApp => ({
   blurb: null,
 });
 
+const mapLegacyEntry = (e: LegacyEntry): DiscoveredApp => {
+  const images = e["im:image"] ?? [];
+  return {
+    externalId: e.id.attributes?.["im:id"] ?? "",
+    source: "app_store",
+    name: e["im:name"].label,
+    maker: e["im:artist"].label,
+    category: e.category?.attributes?.label ?? null,
+    iconUrl: images[images.length - 1]?.label ?? null,
+    url: e.id.label ?? null,
+    blurb: null,
+  };
+};
+
 const createAppStoreProvider = (): DiscoveryProvider => {
   const search = async (params: {
     query: string;
@@ -87,7 +111,20 @@ const createAppStoreProvider = (): DiscoveryProvider => {
     return data.feed.results.map(mapRssApp);
   };
 
-  return { id: "app_store", search, trending };
+  const trendingByGenre = async (params: {
+    genreId: number;
+    limit: number;
+  }): Promise<DiscoveredApp[]> => {
+    const url = `${APP_STORE_GENRE_RSS_URL}/limit=${params.limit}/genre=${params.genreId}/json`;
+    const data = await fetchJson<LegacyRssResponse>(url, {
+      timeoutMs: DISCOVERY_TIMEOUT_MS,
+    });
+    const entry = data.feed.entry;
+    const entries = Array.isArray(entry) ? entry : entry ? [entry] : [];
+    return entries.map(mapLegacyEntry);
+  };
+
+  return { id: "app_store", search, trending, trendingByGenre };
 };
 
 export { createAppStoreProvider };

@@ -8,6 +8,10 @@ import { StarRating } from "~/ui/components/component-library/common/data-displa
 import { StatBlock } from "~/ui/components/component-library/common/data-display/stat-block";
 import type { ComponentEntry } from "../story-types";
 
+// Self-contained sample icon (no network) to demo the real-icon `src` path.
+const SAMPLE_ICON =
+  "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='100'%20height='100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%235B8DEF'/%3E%3Ctext%20x='50'%20y='70'%20font-size='56'%20text-anchor='middle'%20fill='white'%20font-family='Georgia'%3ES%3C/text%3E%3C/svg%3E";
+
 const ratingEntry: ComponentEntry = {
   id: "star-rating",
   name: "Star rating",
@@ -38,7 +42,8 @@ const avatarEntry: ComponentEntry = {
   id: "avatar",
   name: "Avatar & Cover",
   codeName: "Avatar · AppCover",
-  description: "Gradient stand-ins: round avatars for people, rounded squares for apps.",
+  description:
+    "Round avatars for people, rounded squares for apps. AppCover shows the real icon when given `src`; the gradient is the fallback.",
   stories: [
     {
       name: "Avatars",
@@ -53,10 +58,10 @@ const avatarEntry: ComponentEntry = {
     },
     {
       name: "App covers",
-      note: "apps",
+      note: "real icon (src) · gradient fallback",
       render: () => (
         <>
-          <AppCover size={64} radius={16} />
+          <AppCover size={64} radius={16} src={SAMPLE_ICON} alt="sample app" />
           <AppCover size={64} radius={16} from="#E8804F" to="#D85C3A" />
           <AppCover size={64} radius={16} from="#3FA9A0" to="#2B7E77" />
         </>
@@ -81,8 +86,7 @@ const appRowEntry: ComponentEntry = {
             rank={1}
             name="Cadence — habit tracker"
             meta="Health · LOOK FOR: the streak-repair moment"
-            coverFrom="#E8804F"
-            coverTo="#D85C3A"
+            iconUrl={SAMPLE_ICON}
             rating={4.5}
             trailing={
               <Button variant="outline" size="sm">

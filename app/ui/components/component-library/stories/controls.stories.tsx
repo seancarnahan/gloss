@@ -1,6 +1,7 @@
 import { Search, X, Plus, BookMarked } from "lucide-react";
 import { Button } from "~/ui/components/component-library/common/controls/button";
 import { Chip } from "~/ui/components/component-library/common/controls/chip";
+import { FilterChip } from "~/ui/components/component-library/common/controls/filter-chip";
 import { Input } from "~/ui/components/component-library/common/controls/input";
 import type { ComponentEntry } from "../story-types";
 
@@ -125,4 +126,47 @@ const chipEntry: ComponentEntry = {
   ],
 };
 
-export const controlsEntries: ComponentEntry[] = [buttonEntry, inputEntry, chipEntry];
+const filterChipEntry: ComponentEntry = {
+  id: "filter-chip",
+  name: "Filter chip",
+  codeName: "FilterChip",
+  description:
+    "Selectable pill for filters and multi-select toggles — distinct from the static Chip. Active fills (ink for filters, green for taste picks); outline when off. Renders as a button, or a link via asChild.",
+  stories: [
+    {
+      name: "Filter row",
+      note: "ink active · single-select",
+      render: () => (
+        <>
+          <FilterChip active>All</FilterChip>
+          <FilterChip>Productivity</FilterChip>
+          <FilterChip>Health &amp; Fitness</FilterChip>
+          <FilterChip>Finance</FilterChip>
+        </>
+      ),
+    },
+    {
+      name: "Taste picks",
+      note: "green active · multi-select",
+      render: () => (
+        <>
+          <FilterChip tone="green" active>
+            Productivity
+          </FilterChip>
+          <FilterChip tone="green" active>
+            Dev tools
+          </FilterChip>
+          <FilterChip tone="green">Health</FilterChip>
+          <FilterChip tone="green">AI</FilterChip>
+        </>
+      ),
+    },
+  ],
+};
+
+export const controlsEntries: ComponentEntry[] = [
+  buttonEntry,
+  inputEntry,
+  chipEntry,
+  filterChipEntry,
+];
