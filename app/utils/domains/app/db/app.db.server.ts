@@ -11,11 +11,26 @@ type FindByCategoriesParams = {
   limit: number;
 };
 
+type UpsertAppParams = {
+  slug: string;
+  name: string;
+  maker: string;
+  category: string;
+  coverFrom: string;
+  coverTo: string;
+  externalId: string | null;
+  source: string | null;
+  iconUrl: string | null;
+  sourceUrl: string | null;
+};
+
 type AppDatabase = {
   /** Apps in the given categories (any, if empty), trending first. */
   findByCategories: (params: FindByCategoriesParams) => Promise<AppSummary[]>;
   /** Trending apps (trendRank set), lowest rank first. */
   findTrending: (limit: number) => Promise<AppSummary[]>;
+  /** Create or update an app by slug (idempotent import). Leaves trendRank alone. */
+  upsertBySlug: (params: UpsertAppParams) => Promise<AppSummary>;
 };
 
 const APP_SUMMARY_SELECT = {
@@ -23,6 +38,7 @@ const APP_SUMMARY_SELECT = {
   slug: true,
   name: true,
   category: true,
+  iconUrl: true,
   coverFrom: true,
   coverTo: true,
 } as const;
@@ -50,8 +66,21 @@ const createAppDatabase = (): AppDatabase => {
     });
   };
 
-  return { findByCategories, findTrending };
+  const upsertBySlug = async (
+    params: UpsertAppParams,
+  ): Promise<AppSummary> => {
+    const { slug, ...fields } = params;
+    return db.app.upsert({
+      where: { slug },
+      // Refresh source metadata on re-import; never clobber trendRank/reviews.
+      update: fields,
+      create: { slug, ...fields },
+      select: APP_SUMMARY_SELECT,
+    });
+  };
+
+  return { findByCategories, findTrending, upsertBySlug };
 };
 
-export type { AppDatabase };
+export type { AppDatabase, UpsertAppParams };
 export { createAppDatabase };

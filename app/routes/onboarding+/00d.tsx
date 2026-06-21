@@ -56,6 +56,8 @@ export default function OnboardingReady() {
             <AppCover
               size={40}
               radius={10}
+              src={app.iconUrl}
+              alt={app.name}
               from={app.coverFrom ?? undefined}
               to={app.coverTo ?? undefined}
             />

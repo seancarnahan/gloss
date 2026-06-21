@@ -4,6 +4,7 @@ type AppSummary = {
   slug: string;
   name: string;
   category: string;
+  iconUrl: string | null;
   coverFrom: string | null;
   coverTo: string | null;
 };

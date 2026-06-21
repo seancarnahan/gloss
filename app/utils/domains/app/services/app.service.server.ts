@@ -1,11 +1,27 @@
 import { createAppDatabase } from "../db/app.db.server";
 import type { AppDatabase } from "../db/app.db.server";
 import type { AppSummary } from "../types";
+import { slugify, gradientFor } from "../helpers/app-import";
 
 /**
  * App domain service: read/orchestration surface over the app db layer.
  * Other domains that need app data call THIS, never the db layer or Prisma.
  */
+
+/**
+ * What an importer hands us to persist an external app. App-domain owned (not
+ * the discovery domain's DiscoveredApp), so the App domain stays decoupled from
+ * any particular source — callers map their result into this shape.
+ */
+type ImportAppInput = {
+  name: string;
+  maker: string;
+  category?: string | null;
+  externalId?: string | null;
+  source?: string | null;
+  iconUrl?: string | null;
+  sourceUrl?: string | null;
+};
 
 type AppService = {
   /**
@@ -16,6 +32,8 @@ type AppService = {
     categories: string[];
     limit: number;
   }) => Promise<AppSummary[]>;
+  /** Persist an external app into the catalog (idempotent by slug). */
+  importApp: (input: ImportAppInput) => Promise<AppSummary>;
 };
 
 const createAppService = (
@@ -34,8 +52,25 @@ const createAppService = (
     });
   };
 
-  return { getWeekly };
+  const importApp = async (input: ImportAppInput): Promise<AppSummary> => {
+    const slug = slugify(input.name);
+    const cover = gradientFor(input.externalId ?? slug);
+    return appDb.upsertBySlug({
+      slug,
+      name: input.name,
+      maker: input.maker,
+      category: input.category ?? "Uncategorized",
+      coverFrom: cover.from,
+      coverTo: cover.to,
+      externalId: input.externalId ?? null,
+      source: input.source ?? null,
+      iconUrl: input.iconUrl ?? null,
+      sourceUrl: input.sourceUrl ?? null,
+    });
+  };
+
+  return { getWeekly, importApp };
 };
 
-export type { AppService };
+export type { AppService, ImportAppInput };
 export { createAppService };

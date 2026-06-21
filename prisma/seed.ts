@@ -138,6 +138,29 @@ const REVIEW_TEMPLATES = [
   { rating: 6, title: "Promising, asks too early", body: "Good bones, but it reaches for signup before the value lands." },
 ];
 
+// Best-effort: resolve a real App Store icon for a seed app by name. Falls back
+// to null (the gradient cover) on any miss, so seeding never depends on network.
+async function fetchIcon(
+  term: string,
+): Promise<{ iconUrl: string; sourceUrl: string | null } | null> {
+  try {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(
+      term,
+    )}&entity=software&country=us&limit=1`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      results: { artworkUrl512?: string; artworkUrl100?: string; trackViewUrl?: string }[];
+    };
+    const r = data.results[0];
+    const iconUrl = r?.artworkUrl512 ?? r?.artworkUrl100;
+    if (!iconUrl) return null;
+    return { iconUrl, sourceUrl: r.trackViewUrl ?? null };
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const sean = await db.user.upsert({
     where: { email: "sean@solinfitness.com" },
@@ -151,10 +174,18 @@ async function main() {
 
   for (const app of APPS) {
     const { brief, ...appData } = app;
+    // Real icon from the App Store (term = the brand before the em-dash).
+    const icon = await fetchIcon(app.name.split(" — ")[0].trim());
+    const withIcon = {
+      ...appData,
+      iconUrl: icon?.iconUrl ?? null,
+      sourceUrl: icon?.sourceUrl ?? null,
+      source: icon ? "app_store" : null,
+    };
     const created = await db.app.upsert({
       where: { slug: app.slug },
-      update: appData,
-      create: appData,
+      update: withIcon,
+      create: withIcon,
     });
     await db.brief.upsert({
       where: { appId: created.id },

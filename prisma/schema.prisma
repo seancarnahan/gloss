@@ -56,6 +56,11 @@ model App {
   coverFrom   String? // gradient stop A
   coverTo     String? // gradient stop B
   trendRank   Int? // null = not trending this week
+  // Set when the app was imported from an external source (the discovery domain).
+  externalId  String? // the provider's id, e.g. App Store trackId
+  source      String? // which source it came from, e.g. "app_store"
+  iconUrl     String? // real icon from the source
+  sourceUrl   String? // store / deep link
   createdAt   DateTime @default(now())
 
   brief      Brief?
